@@ -1,0 +1,51 @@
+if SHIELD_KYRIA_STATUS
+
+# Provides zmk_display_status_screen() in place of the stock nice!view widget.
+# Only meaningful on the central (left) half: the peripheral does not know
+# about profiles, layers or the selected output.
+config KYRIA_STATUS_SCREEN
+    bool "Kyria status screen for the nice!view"
+    default y
+    depends on ZMK_DISPLAY && ZMK_SPLIT_ROLE_CENTRAL
+    select LV_USE_CANVAS
+    select LV_USE_IMG
+    select LV_FONT_MONTSERRAT_12
+    select LV_FONT_MONTSERRAT_14
+    select LV_FONT_MONTSERRAT_18
+    select LV_FONT_MONTSERRAT_26
+
+if KYRIA_STATUS_SCREEN
+
+config KYRIA_PROFILE_1_NAME
+    string "Name shown for Bluetooth profile 1"
+    default ""
+    help
+      Leave empty to use the name that the device gives, or else the number.
+
+config KYRIA_PROFILE_2_NAME
+    string "Name shown for Bluetooth profile 2"
+    default ""
+    help
+      Leave empty to use the name that the device gives, or else the number.
+
+config KYRIA_PROFILE_3_NAME
+    string "Name shown for Bluetooth profile 3"
+    default ""
+    help
+      Leave empty to use the name that the device gives, or else the number.
+
+config KYRIA_PROFILE_4_NAME
+    string "Name shown for Bluetooth profile 4"
+    default ""
+    help
+      Leave empty to use the name that the device gives, or else the number.
+
+config KYRIA_PROFILE_5_NAME
+    string "Name shown for Bluetooth profile 5"
+    default ""
+    help
+      Leave empty to use the name that the device gives, or else the number.
+
+endif
+
+endif
