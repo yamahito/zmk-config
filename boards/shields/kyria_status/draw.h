@@ -16,6 +16,7 @@ struct screen_state {
     uint8_t other_battery; /* other half, %; 0 = not connected */
     bool usb;              /* keystrokes are going over USB rather than Bluetooth */
     uint8_t profile;       /* zero-based */
+    char profile_name[32]; /* "" to show the number */
     bool profile_paired;
     bool profile_connected;
     uint8_t layer;

@@ -17,6 +17,7 @@
 #include <zmk/usb.h>
 
 #include "draw.h"
+#include "host_names.h"
 
 static struct screen_state state;
 static lv_obj_t *power_canvas, *connection_canvas, *layer_canvas;
@@ -81,22 +82,26 @@ ZMK_SUBSCRIPTION(ks_other_half, zmk_peripheral_battery_state_changed);
 struct output_state {
     bool usb;
     uint8_t profile;
+    char name[32];
     bool paired;
     bool connected;
 };
 
 static struct output_state output_get(const zmk_event_t *eh) {
-    return (struct output_state){
+    struct output_state s = {
         .usb = zmk_endpoints_selected().transport == ZMK_TRANSPORT_USB,
         .profile = zmk_ble_active_profile_index(),
         .paired = !zmk_ble_active_profile_is_open(),
         .connected = zmk_ble_active_profile_is_connected(),
     };
+    kyria_active_host_name(s.name, sizeof(s.name));
+    return s;
 }
 
 static void output_update(struct output_state s) {
     state.usb = s.usb;
     state.profile = s.profile;
+    memcpy(state.profile_name, s.name, sizeof(state.profile_name));
     state.profile_paired = s.paired;
     state.profile_connected = s.connected;
     draw_power(power_canvas, power_buf, &state);
@@ -107,6 +112,7 @@ ZMK_DISPLAY_WIDGET_LISTENER(ks_output, struct output_state, output_update, outpu
 ZMK_SUBSCRIPTION(ks_output, zmk_endpoint_changed);
 ZMK_SUBSCRIPTION(ks_output, zmk_usb_conn_state_changed);
 ZMK_SUBSCRIPTION(ks_output, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(ks_output, kyria_host_name_changed);
 
 /* --- Layer ---------------------------------------------------------------- */
 

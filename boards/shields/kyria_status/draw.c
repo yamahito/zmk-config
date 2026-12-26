@@ -73,13 +73,51 @@ void draw_power(lv_obj_t *c, lv_color_t *buf, const struct screen_state *s) {
     rotate(c, buf);
 }
 
+/* Takes from *str as many whole words as fit on a line, or cuts a long one */
+static void take_line(char *line, size_t size, const char **str, const lv_font_t *font) {
+    const char *s = *str;
+    size_t fits = 0, words = 0;
+    while (s[fits] != '\0' && fits < size - 1 &&
+           lv_txt_get_width(s, fits + 1, font, 0, LV_TEXT_FLAG_NONE) <= CANVAS_SIZE) {
+        fits++;
+        if (s[fits] == ' ' || s[fits] == '\0') {
+            words = fits;
+        }
+    }
+    size_t n = words > 0 ? words : fits;
+    memcpy(line, s, n);
+    line[n] = '\0';
+    s += n;
+    while (*s == ' ') {
+        s++;
+    }
+    *str = s;
+}
+
+static void draw_name(lv_obj_t *c, const char *name) {
+    const lv_font_t *font = &lv_font_montserrat_14;
+    char first[32], second[32];
+    take_line(first, sizeof(first), &name, font);
+    if (*name == '\0') {
+        text(c, 0, 10, CANVAS_SIZE, font, LV_TEXT_ALIGN_CENTER, FG, first);
+        return;
+    }
+    take_line(second, sizeof(second), &name, font);
+    text(c, 0, 2, CANVAS_SIZE, font, LV_TEXT_ALIGN_CENTER, FG, first);
+    text(c, 0, 17, CANVAS_SIZE, font, LV_TEXT_ALIGN_CENTER, FG, second);
+}
+
 void draw_connection(lv_obj_t *c, lv_color_t *buf, const struct screen_state *s) {
     lv_canvas_fill_bg(c, BG, LV_OPA_COVER);
     rect(c, 0, 0, CANVAS_SIZE, 1, FG);
 
-    char number[4];
-    snprintf(number, sizeof(number), "%u", (unsigned)(s->profile + 1));
-    text(c, 0, 4, CANVAS_SIZE, &lv_font_montserrat_26, LV_TEXT_ALIGN_CENTER, FG, number);
+    if (s->profile_name[0] != '\0') {
+        draw_name(c, s->profile_name);
+    } else {
+        char number[4];
+        snprintf(number, sizeof(number), "%u", (unsigned)(s->profile + 1));
+        text(c, 0, 4, CANVAS_SIZE, &lv_font_montserrat_26, LV_TEXT_ALIGN_CENTER, FG, number);
+    }
 
     text(c, 0, 33, CANVAS_SIZE, &lv_font_montserrat_12, LV_TEXT_ALIGN_CENTER, FG,
          !s->profile_paired       ? "unpaired"
